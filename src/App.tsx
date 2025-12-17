@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { CssBaseline, ThemeProvider, createTheme, GlobalStyles } from '@mui/material';
 import Dashboard from './pages/Dashboard';
+import PortfolioDetails from './pages/PortfolioDetails';
 
 const darkTheme = createTheme({
     palette: {
@@ -116,6 +117,7 @@ function App() {
             <BrowserRouter>
                 <Routes>
                     <Route path="/" element={<Dashboard />} />
+                    <Route path="/portfolio/:id" element={<PortfolioDetails />} />
                 </Routes>
             </BrowserRouter>
         </ThemeProvider>

@@ -16,9 +16,8 @@ import {
     Box,
     Chip,
     Paper,
-    Grid // Importação padrão do Grid
 } from '@mui/material';
-
+import Grid from '@mui/material/Grid';
 import { Add as AddIcon, RocketLaunch, TrendingUp, AccountBalanceWallet } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { PortfolioService } from '../services/api';
