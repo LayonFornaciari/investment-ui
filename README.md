@@ -64,17 +64,15 @@ A estrutura segue os padrões de organização do Vite/React:
 
 ```text
 /src
-├── /components   # Componentes reutilizáveis (Cards, Modais)
-├── /pages        # Páginas principais (Dashboard, Detalhes)
+├── /pages        # Páginas principais (Dashboard, PortfolioDetails)
 ├── /services     # Integração com API (Axios)
-├── /types        # Definições de Tipagem TypeScript (Interfaces)
 ├── App.tsx       # Componente Raiz e Rotas
 └── main.tsx      # Ponto de entrada
 ```
 
 ## 🚀 Como Rodar o Projeto
 
-Para este MVP, adotamos uma estratégia de execução **Híbrida**: O Backend roda em container (Docker) para isolar o ambiente Python, enquanto o Frontend roda nativamente via Node.js para garantir a melhor performance de desenvolvimento (Hot Reload).
+Para este MVP, adotei uma estratégia de execução **Híbrida**: O Backend roda em container (Docker) para isolar o ambiente Python, enquanto o Frontend roda nativamente via Node.js para garantir a melhor performance de desenvolvimento (Hot Reload).
 
 ### Pré-requisitos
 * Node.js (v18 ou superior)
