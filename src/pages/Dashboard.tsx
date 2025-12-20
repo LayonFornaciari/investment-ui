@@ -1,4 +1,3 @@
-// src/pages/Dashboard.tsx
 import { useEffect, useState } from 'react';
 import {
     Typography,
@@ -56,7 +55,7 @@ export default function Dashboard() {
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100%' }}>
-            {/* BARRA SUPERIOR - FULL WIDTH */}
+            {/* BARRA SUPERIOR */}
             <AppBar position="static" sx={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(10px)', borderBottom: '1px solid #333' }}>
                 <Toolbar sx={{ px: 5 }}>
                     <RocketLaunch sx={{ mr: 2, color: 'primary.main', fontSize: 30 }} />
@@ -88,7 +87,6 @@ export default function Dashboard() {
                 {portfolios.length > 0 ? (
                     <Grid container spacing={4}>
                         {portfolios.map((portfolio) => (
-                            /* ✅ SOLUÇÃO: Usando 'size' (Padrão v6) em vez de 'xs' direto */
                             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={portfolio.id}>
                                 <Card sx={{ height: '100%', background: 'linear-gradient(145deg, #111 0%, #0a0a0a 100%)' }}>
                                     <CardActionArea onClick={() => navigate(`/portfolio/${portfolio.id}`)} sx={{ height: '100%', p: 2 }}>

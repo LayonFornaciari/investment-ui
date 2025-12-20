@@ -7,14 +7,14 @@ const darkTheme = createTheme({
     palette: {
         mode: 'dark',
         primary: {
-            main: '#00e676', // Verde Neon (Matrix/Hacker)
+            main: '#00e676',
         },
         secondary: {
-            main: '#ffd700', // Dourado (Riqueza/Gold)
+            main: '#ffd700',
         },
         background: {
-            default: '#050505', // Preto Absoluto (quase)
-            paper: '#0a0a0a',   // Preto levemente mais claro para cartões
+            default: '#050505',
+            paper: '#0a0a0a',
         },
         text: {
             primary: '#ffffff',
@@ -26,7 +26,7 @@ const darkTheme = createTheme({
         h4: {
             fontWeight: 700,
             letterSpacing: '1px',
-            textTransform: 'uppercase', // Estilo mais industrial/futurista
+            textTransform: 'uppercase',
         },
         h6: {
             fontWeight: 600,
@@ -34,7 +34,6 @@ const darkTheme = createTheme({
         }
     },
     components: {
-        // Customizando os CARDS para terem brilho NEON
         MuiCard: {
             styleOverrides: {
                 root: {
@@ -49,7 +48,6 @@ const darkTheme = createTheme({
                 },
             },
         },
-        // Botões com estilo mais agressivo
         MuiButton: {
             styleOverrides: {
                 root: {
@@ -64,7 +62,6 @@ const darkTheme = createTheme({
                 }
             }
         },
-        // Barra superior escura
         MuiAppBar: {
             styleOverrides: {
                 root: {
@@ -81,8 +78,7 @@ function App() {
     return (
         <ThemeProvider theme={darkTheme}>
             <CssBaseline />
-
-            {/* Estilos Globais atualizados para TELA CHEIA */}
+            
             <GlobalStyles styles={{
                 html: { height: '100%', width: '100%' },
                 body: {
@@ -90,7 +86,7 @@ function App() {
                     width: '100%',
                     margin: 0,
                     padding: 0,
-                    backgroundColor: "#050505", // Garante fundo preto mesmo no bounce do scroll
+                    backgroundColor: "#050505",
                     scrollbarColor: "#333 #050505",
                     "&::-webkit-scrollbar, & *::-webkit-scrollbar": {
                         backgroundColor: "#050505",

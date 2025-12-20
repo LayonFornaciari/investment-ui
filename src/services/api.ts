@@ -13,7 +13,7 @@ export const PortfolioService = {
         return response.data;
     },
 
-    // Pegar detalhes de uma carteira (com insights)
+    // Pegar detalhes de uma carteira
     getById: async (id: number) => {
         const response = await api.get<Portfolio>(`/portfolios/${id}`);
         return response.data;
@@ -28,12 +28,6 @@ export const PortfolioService = {
     // Adicionar ativo
     addAsset: async (portfolioId: number, data: AddAssetDTO) => {
         const response = await api.post<Asset>(`/portfolios/${portfolioId}/assets`, data);
-        return response.data;
-    },
-
-    // Editar ativo (PUT) - Obrigatório
-    updateAsset: async (assetId: number, quantity: number) => {
-        const response = await api.put<Asset>(`/assets/${assetId}`, { quantity }); // Note que enviamos só quantity, mas o back aceita ticker tbm
         return response.data;
     },
 
