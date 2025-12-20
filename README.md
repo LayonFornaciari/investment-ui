@@ -56,7 +56,7 @@ graph TD
     User((Usuário))
 
     subgraph "Navegador"
-        UI[FinSight UI (React)]
+        UI["FinSight UI (React)"]
     end
 
     subgraph "Docker Container"
@@ -72,6 +72,22 @@ graph TD
     API -->|Persistência| DB
     API -->|Cotação| Yahoo
     API -->|Análise| Groq
+```
+---
+
+## 📸 Screenshots
+
+Veja o projeto em funcionamento:
+
+### 1. Dashboard com Carteiras
+Visualização geral dos investimentos com atualização de valores.
+
+![Dashboard](./image_fe4e28.png)
+
+### 2. Edição e Gestão (CRUD)
+Modal para criar e editar portfólios de forma intuitiva.
+
+![Modal de Edição](./image_0d4663.png)
 
 ---
 
