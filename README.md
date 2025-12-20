@@ -89,6 +89,21 @@ Ao entrar em uma carteira, o usuário vê seus ativos e recebe um **insight de r
 
 ![Detalhes com Análise de IA](./assets/Carteira.png)
 
+### 3. Editar Carteira
+Modal intuitivo para renomear carteiras existentes de forma rápida.
+
+![Editar Carteira](./assets/EditarCarteira.png)
+
+### 4. Deletar Carteira
+Diálogo de confirmação com estilo de alerta visual (vermelho) para impedir exclusões acidentais de portfólios e seus ativos.
+
+![Deletar Carteira](./assets/DeletarCarteira.png)
+
+### 5. Comprar Ativo
+Modal de transação que busca a cotação em tempo real (Yahoo Finance) assim que o ticker é digitado, calculando o total estimado antes da confirmação.
+
+![Comprar Ativo](./assets/ComprarAtivo.png)
+
 ---
 
 ## 🛠️ Tech Stack
