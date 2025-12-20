@@ -6,7 +6,7 @@ import {
   Paper, IconButton, Dialog, DialogTitle, DialogContent, TextField, DialogActions, Chip, CircularProgress
 } from '@mui/material';
 import {
-  ArrowBack, Add as AddIcon, Remove as RemoveIcon, // ✅ Ícone de Menos
+  ArrowBack, Add as AddIcon, Remove as RemoveIcon,
   TipsAndUpdates, MonetizationOn, ShowChart
 } from '@mui/icons-material';
 
@@ -19,20 +19,17 @@ export default function PortfolioDetails() {
 
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [loading, setLoading] = useState(true);
-
-  // --- ESTADOS DE CONTROLE ---
+  
   const [openBuy, setOpenBuy] = useState(false);
-  const [openSell, setOpenSell] = useState(false); // ✅ Modal de Venda
-
-  // Dados do Formulário
+  const [openSell, setOpenSell] = useState(false);
+  
   const [ticker, setTicker] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [selectedAssetId, setSelectedAssetId] = useState<number | null>(null); // ID para venda
-  const [maxQuantity, setMaxQuantity] = useState(0); // Para validar venda máxima
+  const [selectedAssetId, setSelectedAssetId] = useState<number | null>(null);
+  const [maxQuantity, setMaxQuantity] = useState(0);
 
   const [lockTicker, setLockTicker] = useState(false);
-
-  // Preços
+  
   const [marketPrice, setMarketPrice] = useState<number | null>(null);
   const [loadingPrice, setLoadingPrice] = useState(false);
   const [priceError, setPriceError] = useState<string | null>(null);
@@ -53,8 +50,7 @@ export default function PortfolioDetails() {
       setLoading(false);
     }
   };
-
-  // --- HANDLERS DE COMPRA ---
+  
   const handleOpenAdd = () => {
     setTicker('');
     setQuantity(1);
@@ -71,16 +67,15 @@ export default function PortfolioDetails() {
     setOpenBuy(true);
     fetchPrice(assetTicker);
   }
-
-  // --- NOVO HANDLER DE VENDA ---
+  
   const handleOpenSell = (assetId: number, assetTicker: string, currentQty: number) => {
     setSelectedAssetId(assetId);
     setTicker(assetTicker);
     setMaxQuantity(currentQty);
-    setQuantity(1); // Começa vendendo 1
+    setQuantity(1);
     setMarketPrice(null);
     setOpenSell(true);
-    fetchPrice(assetTicker); // Busca preço para calcular o total da venda
+    fetchPrice(assetTicker);
   }
 
   const handleConfirmBuy = async () => {
@@ -209,7 +204,7 @@ export default function PortfolioDetails() {
                         </TableCell>
                         <TableCell align="center">
 
-                          {/* BOTÃO COMPRAR MAIS (+) */}
+                          {/* BOTÃO COMPRAR MAIS*/}
                           <IconButton
                               color="success"
                               size="small"
@@ -219,7 +214,7 @@ export default function PortfolioDetails() {
                             <AddIcon />
                           </IconButton>
 
-                          {/* BOTÃO VENDER (-) */}
+                          {/* BOTÃO VENDER */}
                           <IconButton
                               onClick={() => handleOpenSell(asset.id, asset.ticker, asset.quantity)}
                               color="error"
@@ -244,7 +239,7 @@ export default function PortfolioDetails() {
           </Grid>
         </Grid>
 
-        {/* 🟢 MODAL DE COMPRA */}
+        {/* MODAL DE COMPRA */}
         <Dialog
             open={openBuy}
             onClose={() => setOpenBuy(false)}
@@ -274,7 +269,13 @@ export default function PortfolioDetails() {
                 value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}
                 sx={{ input: { color: 'white' }, label: { color: 'gray' }, '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' } }}
             />
-
+            
+            {priceError && (
+                <Typography color="error" variant="caption" sx={{ mt: 1, display: 'block' }}>
+                  {priceError}
+                </Typography>
+            )}
+            
             {marketPrice && !loadingPrice && (
                 <Box mt={3} p={2} border="1px solid #333" borderRadius={2} bgcolor="rgba(0, 230, 118, 0.05)">
                   <Typography color="gray" variant="caption">Cotação Atual</Typography>
@@ -291,7 +292,7 @@ export default function PortfolioDetails() {
           </DialogActions>
         </Dialog>
 
-        {/* 🔴 MODAL DE VENDA */}
+        {/* MODAL DE VENDA */}
         <Dialog
             open={openSell}
             onClose={() => setOpenSell(false)}
@@ -318,6 +319,12 @@ export default function PortfolioDetails() {
                 sx={{ input: { color: 'white' }, label: { color: 'gray' }, '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' } }}
             />
 
+            {priceError && (
+                <Typography color="error" variant="caption" sx={{ mt: 1, display: 'block' }}>
+                  Erro ao buscar cotação: {priceError}
+                </Typography>
+            )}
+            
             {marketPrice && !loadingPrice && (
                 <Box mt={3} p={2} border="1px solid #333" borderRadius={2} bgcolor="rgba(255, 82, 82, 0.05)">
                   <Typography color="gray" variant="caption">Valor de Venda (Estimado)</Typography>

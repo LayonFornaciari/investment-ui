@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
     Typography, Card, CardContent, CardActionArea, Button, Dialog, DialogTitle,
-    DialogContent, TextField, DialogActions, AppBar, Toolbar, Box, Chip, Paper, IconButton
+    DialogContent, TextField, DialogActions, AppBar, Toolbar, Box, Chip, Paper, IconButton,
+    DialogContentText
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import {
@@ -16,10 +17,14 @@ export default function Dashboard() {
     const navigate = useNavigate();
     const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
 
-    // Estados do Modal
+    // Estados do Modal de Criação/Edição
     const [open, setOpen] = useState(false);
     const [portfolioName, setPortfolioName] = useState('');
     const [editingId, setEditingId] = useState<number | null>(null);
+
+    // Estados do Modal de Exclusão
+    const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+    const [portfolioToDelete, setPortfolioToDelete] = useState<number | null>(null);
 
     useEffect(() => {
         loadPortfolios();
@@ -34,6 +39,7 @@ export default function Dashboard() {
         }
     };
 
+    // Handlers de Criação/Edição
     const handleOpenCreate = () => {
         setEditingId(null);
         setPortfolioName('');
@@ -46,18 +52,6 @@ export default function Dashboard() {
         setPortfolioName(currentName);
         setOpen(true);
     };
-
-    const handleDelete = async (id: number, e: React.MouseEvent) => {
-        e.stopPropagation();
-        if(!confirm("Tem certeza que deseja excluir esta carteira e todos os seus ativos?")) return;
-
-        try {
-            await PortfolioService.delete(id);
-            loadPortfolios();
-        } catch (error) {
-            alert("Erro ao excluir carteira");
-        }
-    }
 
     const handleSave = async () => {
         if (!portfolioName) return;
@@ -74,6 +68,32 @@ export default function Dashboard() {
         } catch (error) {
             alert("Erro ao salvar");
         }
+    };
+
+    // Handlers de Exclusão
+    
+    const handleClickOpenDelete = (id: number, e: React.MouseEvent) => {
+        e.stopPropagation();
+        setPortfolioToDelete(id);
+        setOpenDeleteDialog(true);
+    };
+    
+    const handleCloseDelete = () => {
+        setOpenDeleteDialog(false);
+        setPortfolioToDelete(null);
+    };
+    
+    const confirmDelete = async () => {
+        if (portfolioToDelete !== null) {
+            try {
+                await PortfolioService.delete(portfolioToDelete);
+                loadPortfolios();
+            } catch (error) {
+                console.error("Erro ao excluir carteira", error);
+                alert("Erro ao excluir carteira");
+            }
+        }
+        handleCloseDelete();
     };
 
     return (
@@ -157,9 +177,10 @@ export default function Dashboard() {
                                                     >
                                                         <EditIcon fontSize="small" />
                                                     </IconButton>
+                                                    
                                                     <IconButton
                                                         size="small"
-                                                        onClick={(e) => handleDelete(portfolio.id, e)}
+                                                        onClick={(e) => handleClickOpenDelete(portfolio.id, e)}
                                                         sx={{ color: '#f44336', bgcolor: 'rgba(244, 67, 54, 0.1)', '&:hover': { bgcolor: 'rgba(244, 67, 54, 0.2)' } }}
                                                     >
                                                         <DeleteIcon fontSize="small" />
@@ -194,7 +215,7 @@ export default function Dashboard() {
                 )}
             </Box>
 
-            {/* MODAL */}
+            {/* MODAL DE CRIAÇÃO/EDIÇÃO */}
             <Dialog open={open} onClose={() => setOpen(false)} PaperProps={{ style: { backgroundColor: '#111', border: '1px solid #333', minWidth: '400px' } }}>
                 <DialogTitle sx={{ color: 'white', borderBottom: '1px solid #222' }}>
                     {editingId ? 'Editar Carteira' : 'Nova Carteira'}
@@ -229,6 +250,46 @@ export default function Dashboard() {
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            {/* [NOVO] MODAL DE CONFIRMAÇÃO DE EXCLUSÃO */}
+            <Dialog
+                open={openDeleteDialog}
+                onClose={handleCloseDelete}
+                aria-labelledby="alert-dialog-title"
+                aria-describedby="alert-dialog-description"
+                PaperProps={{
+                    style: {
+                        backgroundColor: '#1e1e1e', // Fundo escuro
+                        color: 'white',
+                        border: '1px solid #333'
+                    },
+                }}
+            >
+                <DialogTitle id="alert-dialog-title" sx={{ color: '#ff5252' }}>
+                    {"Excluir Carteira?"}
+                </DialogTitle>
+                <DialogContent>
+                    <DialogContentText id="alert-dialog-description" sx={{ color: '#ccc' }}>
+                        Tem certeza que deseja excluir esta carteira e todos os seus ativos?
+                        <br /><br />
+                        <strong>Essa ação não pode ser desfeita.</strong>
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleCloseDelete} sx={{ color: '#ccc' }}>
+                        Cancelar
+                    </Button>
+                    <Button
+                        onClick={confirmDelete}
+                        variant="contained"
+                        color="error"
+                        autoFocus
+                    >
+                        Sim, Excluir
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
         </Box>
     );
 }
