@@ -79,15 +79,15 @@ graph TD
 
 Veja o projeto em funcionamento:
 
-### 1. Dashboard com Carteiras
-Visualização geral dos investimentos com atualização de valores.
+### 1. Dashboard Principal
+Visão geral das carteiras criadas. O sistema calcula o valor total investido em tempo real (via Yahoo Finance).
 
-![Dashboard](./image_fe4e28.png)
+![Dashboard Inicial](./assets/Dashboard.png)
 
-### 2. Edição e Gestão (CRUD)
-Modal para criar e editar portfólios de forma intuitiva.
+### 2. Detalhes da Carteira & Análise de IA
+Ao entrar em uma carteira, o usuário vê seus ativos e recebe um **insight de risco** gerado pela IA generativa (Groq/Llama 3), que analisa a diversificação do portfólio.
 
-![Modal de Edição](./image_0d4663.png)
+![Detalhes com Análise de IA](./assets/Carteira.png)
 
 ---
 
