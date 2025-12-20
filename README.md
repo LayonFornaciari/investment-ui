@@ -47,6 +47,34 @@ graph LR
 
 ---
 
+## 🧠 Arquitetura da Solução
+
+O sistema segue o modelo de **SPA (Single Page Application)** consumindo uma API REST. Abaixo, o diagrama C4 do sistema completo:
+
+```mermaid
+graph TD
+    User((Usuário))
+
+    subgraph "Navegador"
+        UI[FinSight UI (React)]
+    end
+
+    subgraph "Docker Container"
+        API[FinSight API]
+        DB[(SQLite)]
+    end
+
+    Yahoo[Yahoo Finance]
+    Groq[Groq AI]
+
+    User -->|Acessa| UI
+    UI -->|HTTP/Axios| API
+    API -->|Persistência| DB
+    API -->|Cotação| Yahoo
+    API -->|Análise| Groq
+
+---
+
 ## 🛠️ Tech Stack
 
 * **Core:** React 18 + TypeScript
