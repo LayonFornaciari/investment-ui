@@ -1,4 +1,4 @@
-# 💻 FinSight UI - Modern Investment Dashboard
+# 💻 FinSight UI - Painel de Investimento Moderno
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
