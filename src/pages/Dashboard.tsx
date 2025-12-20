@@ -34,14 +34,12 @@ export default function Dashboard() {
         }
     };
 
-    // Abre modal para CRIAR
     const handleOpenCreate = () => {
         setEditingId(null);
         setPortfolioName('');
         setOpen(true);
     };
 
-    // Abre modal para EDITAR
     const handleOpenEdit = (id: number, currentName: string, e: React.MouseEvent) => {
         e.stopPropagation();
         setEditingId(id);
@@ -49,7 +47,6 @@ export default function Dashboard() {
         setOpen(true);
     };
 
-    // ✅ Deletar Carteira
     const handleDelete = async (id: number, e: React.MouseEvent) => {
         e.stopPropagation();
         if(!confirm("Tem certeza que deseja excluir esta carteira e todos os seus ativos?")) return;
@@ -62,7 +59,6 @@ export default function Dashboard() {
         }
     }
 
-    // Salvar
     const handleSave = async () => {
         if (!portfolioName) return;
         try {
@@ -126,10 +122,10 @@ export default function Dashboard() {
                                     position: 'relative'
                                 }}>
 
-                                    {/* Ação Principal: Clicar no Card abre os detalhes */}
                                     <CardActionArea onClick={() => navigate(`/portfolio/${portfolio.id}`)} sx={{ height: '100%', p: 2 }}>
                                         <CardContent>
-                                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={3}>
+                                            {/* CABEÇALHO DO CARD*/}
+                                            <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2}>
                                                 <Box p={1.5} borderRadius={2} bgcolor="rgba(255,255,255,0.05)">
                                                     <AccountBalanceWallet sx={{ color: '#00e676', fontSize: 30 }} />
                                                 </Box>
@@ -147,11 +143,32 @@ export default function Dashboard() {
                                                 />
                                             </Box>
 
-                                            <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'white', mb: 1, pr: 4 }}>
-                                                {portfolio.name}
-                                            </Typography>
+                                            {/* Botões de Ação */}
+                                            <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                                                <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'white', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                    {portfolio.name}
+                                                </Typography>
 
-                                            <Box sx={{ mt: 4, pt: 2, borderTop: '1px dashed #333', display: 'flex', justifyContent: 'space-between' }}>
+                                                <Box display="flex" gap={1}>
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={(e) => handleOpenEdit(portfolio.id, portfolio.name, e)}
+                                                        sx={{ color: '#2196f3', bgcolor: 'rgba(33, 150, 243, 0.1)', '&:hover': { bgcolor: 'rgba(33, 150, 243, 0.2)' } }}
+                                                    >
+                                                        <EditIcon fontSize="small" />
+                                                    </IconButton>
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={(e) => handleDelete(portfolio.id, e)}
+                                                        sx={{ color: '#f44336', bgcolor: 'rgba(244, 67, 54, 0.1)', '&:hover': { bgcolor: 'rgba(244, 67, 54, 0.2)' } }}
+                                                    >
+                                                        <DeleteIcon fontSize="small" />
+                                                    </IconButton>
+                                                </Box>
+                                            </Box>
+
+                                            {/* RODAPÉ DO CARD */}
+                                            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed #333', display: 'flex', justifyContent: 'space-between' }}>
                                                 <Typography variant="caption" sx={{ color: '#666' }}>Criação</Typography>
                                                 <Typography variant="caption" sx={{ color: '#aaa' }}>
                                                     {new Date(portfolio.created_at).toLocaleDateString()}
@@ -159,25 +176,6 @@ export default function Dashboard() {
                                             </Box>
                                         </CardContent>
                                     </CardActionArea>
-
-                                    {/* BOTÕES DE AÇÃO NO CANTO DO CARD */}
-                                    <Box sx={{ position: 'absolute', bottom: 15, right: 15, display: 'flex', gap: 1 }}>
-                                        <IconButton
-                                            size="small"
-                                            onClick={(e) => handleOpenEdit(portfolio.id, portfolio.name, e)}
-                                            sx={{ color: '#2196f3', bgcolor: 'rgba(33, 150, 243, 0.1)', '&:hover': { bgcolor: 'rgba(33, 150, 243, 0.2)' } }}
-                                        >
-                                            <EditIcon fontSize="small" />
-                                        </IconButton>
-                                        <IconButton
-                                            size="small"
-                                            onClick={(e) => handleDelete(portfolio.id, e)}
-                                            sx={{ color: '#f44336', bgcolor: 'rgba(244, 67, 54, 0.1)', '&:hover': { bgcolor: 'rgba(244, 67, 54, 0.2)' } }}
-                                        >
-                                            <DeleteIcon fontSize="small" />
-                                        </IconButton>
-                                    </Box>
-
                                 </Card>
                             </Grid>
                         ))}
@@ -196,7 +194,7 @@ export default function Dashboard() {
                 )}
             </Box>
 
-            {/* MODAL PARA CRIAR E EDITAR */}
+            {/* MODAL */}
             <Dialog open={open} onClose={() => setOpen(false)} PaperProps={{ style: { backgroundColor: '#111', border: '1px solid #333', minWidth: '400px' } }}>
                 <DialogTitle sx={{ color: 'white', borderBottom: '1px solid #222' }}>
                     {editingId ? 'Editar Carteira' : 'Nova Carteira'}
@@ -213,8 +211,14 @@ export default function Dashboard() {
                         onChange={(e) => setPortfolioName(e.target.value)}
                         sx={{
                             input: { color: 'white' },
-                            label: { color: 'gray' },
-                            '& .MuiOutlinedInput-root': { bgcolor: '#050505', '& fieldset': { borderColor: '#333' } }
+                            label: { color: 'white' },
+                            '& .MuiInputLabel-root.Mui-focused': { color: '#00e676' },
+                            '& .MuiOutlinedInput-root': {
+                                bgcolor: '#050505',
+                                '& fieldset': { borderColor: '#333' },
+                                '&:hover fieldset': { borderColor: '#555' },
+                                '&.Mui-focused fieldset': { borderColor: '#00e676' }
+                            }
                         }}
                     />
                 </DialogContent>
