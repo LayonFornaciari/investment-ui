@@ -13,7 +13,7 @@ A interface consome a API Backend para exibir cotações em tempo real, gerencia
 
 ## 🎨 Arquitetura de Frontend
 
-O projeto foi construído focando em **Componentização** e **Developer Experience (DX)**. Utilizamos o **Vite** para um ambiente de desenvolvimento ultra-rápido.
+O projeto foi construído focando em **Componentização** e **Developer Experience (DX)**. Utilizei o **Vite** para um ambiente de desenvolvimento ultra-rápido.
 
 ### Fluxo de Interação
 
