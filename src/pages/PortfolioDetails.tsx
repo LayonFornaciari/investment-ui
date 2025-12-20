@@ -6,7 +6,7 @@ import {
   Paper, IconButton, Dialog, DialogTitle, DialogContent, TextField, DialogActions, Chip, CircularProgress
 } from '@mui/material';
 import {
-  ArrowBack, Add as AddIcon, Delete as DeleteIcon,
+  ArrowBack, Add as AddIcon, Remove as RemoveIcon, // ✅ Ícone de Menos
   TipsAndUpdates, MonetizationOn, ShowChart
 } from '@mui/icons-material';
 
@@ -20,13 +20,19 @@ export default function PortfolioDetails() {
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [loading, setLoading] = useState(true);
 
-  //Estados do Modal
-  const [open, setOpen] = useState(false);
+  // --- ESTADOS DE CONTROLE ---
+  const [openBuy, setOpenBuy] = useState(false);
+  const [openSell, setOpenSell] = useState(false); // ✅ Modal de Venda
+
+  // Dados do Formulário
   const [ticker, setTicker] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [selectedAssetId, setSelectedAssetId] = useState<number | null>(null); // ID para venda
+  const [maxQuantity, setMaxQuantity] = useState(0); // Para validar venda máxima
+
   const [lockTicker, setLockTicker] = useState(false);
 
-  // Estados de Preço
+  // Preços
   const [marketPrice, setMarketPrice] = useState<number | null>(null);
   const [loadingPrice, setLoadingPrice] = useState(false);
   const [priceError, setPriceError] = useState<string | null>(null);
@@ -48,13 +54,13 @@ export default function PortfolioDetails() {
     }
   };
 
-  //Novas funções para abrir o modal
+  // --- HANDLERS DE COMPRA ---
   const handleOpenAdd = () => {
     setTicker('');
     setQuantity(1);
     setMarketPrice(null);
     setLockTicker(false);
-    setOpen(true);
+    setOpenBuy(true);
   }
 
   const handleOpenBuyMore = (assetTicker: string) => {
@@ -62,49 +68,56 @@ export default function PortfolioDetails() {
     setQuantity(1);
     setMarketPrice(null);
     setLockTicker(true);
-    setOpen(true);
+    setOpenBuy(true);
     fetchPrice(assetTicker);
   }
 
-  const handleAddAsset = async () => {
+  // --- NOVO HANDLER DE VENDA ---
+  const handleOpenSell = (assetId: number, assetTicker: string, currentQty: number) => {
+    setSelectedAssetId(assetId);
+    setTicker(assetTicker);
+    setMaxQuantity(currentQty);
+    setQuantity(1); // Começa vendendo 1
+    setMarketPrice(null);
+    setOpenSell(true);
+    fetchPrice(assetTicker); // Busca preço para calcular o total da venda
+  }
+
+  const handleConfirmBuy = async () => {
     if (!id || !ticker) return;
     try {
       await PortfolioService.addAsset(Number(id), {
         ticker: ticker.toUpperCase(),
         quantity: Number(quantity)
       });
-      setOpen(false);
-      setTicker('');
-      setQuantity(1);
-      setMarketPrice(null);
+      setOpenBuy(false);
       loadData();
     } catch (error) {
-      alert("Erro ao adicionar ativo (Verifique o Ticker)");
+      alert("Erro ao comprar");
     }
   };
 
-  const handleDeleteAsset = async (assetId: number) => {
-    if(!confirm("Vender este ativo?")) return;
+  const handleConfirmSell = async () => {
+    if (!selectedAssetId) return;
     try {
-      await PortfolioService.deleteAsset(assetId);
+      await PortfolioService.sellAsset(selectedAssetId, Number(quantity));
+      setOpenSell(false);
       loadData();
     } catch (error) {
-      alert("Erro ao deletar");
+      alert("Erro ao vender: Verifique a quantidade.");
     }
   };
 
   const fetchPrice = async (tickerVal: string) => {
     if (!tickerVal || tickerVal.length < 3) return;
-
     setLoadingPrice(true);
     setPriceError(null);
-
     try {
       const data = await PortfolioService.getMarketPrice(tickerVal);
       setMarketPrice(data.price);
     } catch {
       setMarketPrice(null);
-      setPriceError("Ticker inválido ou indisponível");
+      setPriceError("Indisponível");
     } finally {
       setLoadingPrice(false);
     }
@@ -121,7 +134,7 @@ export default function PortfolioDetails() {
   return (
       <Box sx={{ minHeight: '100vh', p: 4, display: 'flex', flexDirection: 'column' }}>
 
-        {/* 1. HEADER E NAVEGAÇÃO */}
+        {/* HEADER */}
         <Box mb={4} display="flex" alignItems="center">
           <IconButton onClick={() => navigate('/')} sx={{ mr: 2, border: '1px solid #333' }}>
             <ArrowBack sx={{ color: 'white' }} />
@@ -140,7 +153,7 @@ export default function PortfolioDetails() {
 
         <Grid container spacing={4}>
 
-          {/* INSIGHT IA */}
+          {/* INSIGHT */}
           <Grid size={{ xs: 12 }}>
             <Card sx={{
               background: 'linear-gradient(90deg, #1a1a1a 0%, #0d0d0d 100%)',
@@ -154,14 +167,14 @@ export default function PortfolioDetails() {
                     Análise do Sistema
                   </Typography>
                   <Typography variant="body1" sx={{ color: '#fff', fontSize: '1.1rem' }}>
-                    {portfolio.insight || "Aguardando dados para gerar insights..."}
+                    {portfolio.insight || "Aguardando dados..."}
                   </Typography>
                 </Box>
               </CardContent>
             </Card>
           </Grid>
 
-          {/* 3. LISTA DE ATIVOS */}
+          {/* LISTA DE ATIVOS */}
           <Grid size={{ xs: 12 }}>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
               <Typography variant="h5" sx={{ color: 'white', display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -189,39 +202,39 @@ export default function PortfolioDetails() {
                         <TableCell component="th" scope="row" sx={{ color: '#00e676', fontWeight: 'bold' }}>
                           {asset.ticker}
                         </TableCell>
-                        
-                        <TableCell align="right" sx={{ color: 'white' }}>
-                          {asset.quantity}
-                        </TableCell>
-
+                        <TableCell align="right" sx={{ color: 'white' }}>{asset.quantity}</TableCell>
                         <TableCell align="right" sx={{ color: 'white' }}>$ {asset.current_price?.toFixed(2)}</TableCell>
                         <TableCell align="right" sx={{ color: 'white', fontWeight: 'bold' }}>
                           $ {asset.total_value?.toFixed(2)}
                         </TableCell>
                         <TableCell align="center">
-                          
+
+                          {/* BOTÃO COMPRAR MAIS (+) */}
                           <IconButton
                               color="success"
                               size="small"
                               onClick={() => handleOpenBuyMore(asset.ticker)}
+                              sx={{ border: '1px solid #1b5e20', mr: 1 }}
                           >
                             <AddIcon />
                           </IconButton>
 
+                          {/* BOTÃO VENDER (-) */}
                           <IconButton
-                              onClick={() => handleDeleteAsset(asset.id)}
+                              onClick={() => handleOpenSell(asset.id, asset.ticker, asset.quantity)}
                               color="error"
                               size="small"
+                              sx={{ border: '1px solid #b71c1c' }}
                           >
-                            <DeleteIcon />
+                            <RemoveIcon />
                           </IconButton>
-                        </TableCell>
 
+                        </TableCell>
                       </TableRow>
                   )) : (
                       <TableRow>
                         <TableCell colSpan={5} align="center" sx={{ color: 'gray', py: 5 }}>
-                          Nenhum ativo encontrado. Adicione um para ver a mágica acontecer.
+                          Nenhum ativo encontrado.
                         </TableCell>
                       </TableRow>
                   )}
@@ -229,24 +242,22 @@ export default function PortfolioDetails() {
               </Table>
             </TableContainer>
           </Grid>
-
         </Grid>
 
-        {/* MODAL DE ADICIONAR */}
+        {/* 🟢 MODAL DE COMPRA */}
         <Dialog
-            open={open}
-            onClose={() => setOpen(false)}
+            open={openBuy}
+            onClose={() => setOpenBuy(false)}
             PaperProps={{ style: { backgroundColor: '#111', border: '1px solid #333', minWidth: 350 } }}
         >
           <DialogTitle sx={{ color: 'white' }}>
             {lockTicker ? `Comprar mais ${ticker}` : 'Comprar Novo Ativo'}
           </DialogTitle>
           <DialogContent sx={{ mt: 1 }}>
-            
             <TextField
                 autoFocus={!lockTicker}
                 margin="dense"
-                label="Ticker (ex: AAPL, IBM)"
+                label="Ticker"
                 fullWidth
                 variant="outlined"
                 value={ticker}
@@ -256,68 +267,80 @@ export default function PortfolioDetails() {
                   setTicker(value);
                   fetchPrice(value);
                 }}
-                sx={{
-                  mb: 2,
-                  input: { color: 'white' },
-                  label: { color: 'gray' },
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': { borderColor: '#333' },
-                    '&.Mui-disabled': { opacity: 0.6 }
-                  },
-                  '& .MuiInputLabel-root.Mui-disabled': { color: '#888' }
-                }}
+                sx={{ mb: 2, input: { color: 'white' }, label: { color: 'gray' }, '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' } }}
             />
             <TextField
-                margin="dense"
-                label="Quantidade"
-                type="number"
-                fullWidth
-                variant="outlined"
-                value={quantity}
-                onChange={(e) => setQuantity(Number(e.target.value))}
-                sx={{
-                  input: { color: 'white' },
-                  label: { color: 'gray' },
-                  '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' }
-                }}
+                margin="dense" label="Quantidade" type="number" fullWidth variant="outlined"
+                value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}
+                sx={{ input: { color: 'white' }, label: { color: 'gray' }, '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' } }}
             />
 
-            {loadingPrice && (
-                <Box mt={2} display="flex" alignItems="center" gap={1}>
-                  <CircularProgress size={18} />
-                  <Typography color="gray">Buscando preço...</Typography>
-                </Box>
-            )}
-
-            {priceError && (
-                <Typography mt={2} color="error">
-                  {priceError}
-                </Typography>
-            )}
-
             {marketPrice && !loadingPrice && (
-                <Box mt={3} p={2} border="1px solid #333" borderRadius={2}>
-                  <Typography color="gray">
-                    Preço atual: <strong>$ {marketPrice.toFixed(2)}</strong>
-                  </Typography>
+                <Box mt={3} p={2} border="1px solid #333" borderRadius={2} bgcolor="rgba(0, 230, 118, 0.05)">
+                  <Typography color="gray" variant="caption">Cotação Atual</Typography>
+                  <Typography color="#00e676" variant="h6">$ {marketPrice.toFixed(2)}</Typography>
                   <Typography color="white" fontWeight="bold" mt={1}>
-                    Total da compra: $ {(marketPrice * quantity).toFixed(2)}
+                    Total: $ {(marketPrice * quantity).toFixed(2)}
                   </Typography>
                 </Box>
             )}
           </DialogContent>
           <DialogActions sx={{ p: 2 }}>
-            <Button onClick={() => setOpen(false)} sx={{ color: 'gray' }}>Cancelar</Button>
-            <Button
-                onClick={handleAddAsset}
-                variant="contained"
-                disabled={!marketPrice || loadingPrice}
-            >
-              Confirmar Ordem
-            </Button>
-
+            <Button onClick={() => setOpenBuy(false)} sx={{ color: 'gray' }}>Cancelar</Button>
+            <Button onClick={handleConfirmBuy} variant="contained" disabled={!marketPrice}>Confirmar Compra</Button>
           </DialogActions>
         </Dialog>
+
+        {/* 🔴 MODAL DE VENDA */}
+        <Dialog
+            open={openSell}
+            onClose={() => setOpenSell(false)}
+            PaperProps={{ style: { backgroundColor: '#111', border: '1px solid #333', minWidth: 350 } }}
+        >
+          <DialogTitle sx={{ color: '#ff5252' }}>
+            Vender {ticker}
+          </DialogTitle>
+          <DialogContent sx={{ mt: 1 }}>
+            <Typography variant="body2" color="gray" mb={2}>
+              Você possui: <strong>{maxQuantity} ações</strong>
+            </Typography>
+
+            <TextField
+                autoFocus
+                margin="dense" label="Quantidade para Venda" type="number" fullWidth variant="outlined"
+                value={quantity}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  // Não deixa vender mais do que tem
+                  if(val <= maxQuantity) setQuantity(val);
+                }}
+                inputProps={{ max: maxQuantity, min: 1 }}
+                sx={{ input: { color: 'white' }, label: { color: 'gray' }, '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' } }}
+            />
+
+            {marketPrice && !loadingPrice && (
+                <Box mt={3} p={2} border="1px solid #333" borderRadius={2} bgcolor="rgba(255, 82, 82, 0.05)">
+                  <Typography color="gray" variant="caption">Valor de Venda (Estimado)</Typography>
+                  <Typography color="#ff5252" variant="h6">$ {marketPrice.toFixed(2)}</Typography>
+                  <Typography color="white" fontWeight="bold" mt={1}>
+                    Você receberá: $ {(marketPrice * quantity).toFixed(2)}
+                  </Typography>
+                </Box>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ p: 2 }}>
+            <Button onClick={() => setOpenSell(false)} sx={{ color: 'gray' }}>Cancelar</Button>
+            <Button
+                onClick={handleConfirmSell}
+                variant="contained"
+                color="error" // Botão vermelho para venda
+                disabled={!marketPrice || quantity <= 0}
+            >
+              Confirmar Venda
+            </Button>
+          </DialogActions>
+        </Dialog>
+
       </Box>
   );
 }
