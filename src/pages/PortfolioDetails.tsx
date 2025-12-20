@@ -25,6 +25,13 @@ export default function PortfolioDetails() {
   const [ticker, setTicker] = useState('');
   const [quantity, setQuantity] = useState(1);
 
+  const [editingAssetId, setEditingAssetId] = useState<number | null>(null);
+  const [editingQuantity, setEditingQuantity] = useState<number>(0);
+
+  const [marketPrice, setMarketPrice] = useState<number | null>(null);
+  const [loadingPrice, setLoadingPrice] = useState(false);
+  const [priceError, setPriceError] = useState<string | null>(null);
+  
   useEffect(() => {
     loadData();
   }, [id]);
@@ -52,6 +59,7 @@ export default function PortfolioDetails() {
       setOpen(false);
       setTicker('');
       setQuantity(1);
+      setMarketPrice(null); // Resetar preço
       loadData(); // Recarrega para pegar preço atualizado e novo insight
     } catch (error) {
       alert("Erro ao adicionar ativo (Verifique o Ticker)");
@@ -65,6 +73,43 @@ export default function PortfolioDetails() {
       loadData();
     } catch (error) {
       alert("Erro ao deletar");
+    }
+  };
+
+  const startEdit = (assetId: number, currentQty: number) => {
+    setEditingAssetId(assetId);
+    setEditingQuantity(currentQty);
+  };
+
+  const cancelEdit = () => {
+    setEditingAssetId(null);
+    setEditingQuantity(0);
+  };
+
+  const saveEdit = async (assetId: number) => {
+    try {
+      await PortfolioService.updateAsset(assetId, editingQuantity);
+      cancelEdit();
+      loadData(); // 🔥 Recalcula tudo (preço, total, insight)
+    } catch (error) {
+      alert("Erro ao atualizar quantidade");
+    }
+  };
+
+  const fetchPrice = async (tickerVal: string) => {
+    if (!tickerVal || tickerVal.length < 3) return;
+
+    setLoadingPrice(true);
+    setPriceError(null);
+
+    try {
+      const data = await PortfolioService.getMarketPrice(tickerVal);
+      setMarketPrice(data.price);
+    } catch {
+      setMarketPrice(null);
+      setPriceError("Ticker inválido ou indisponível");
+    } finally {
+      setLoadingPrice(false);
     }
   };
 
@@ -99,7 +144,7 @@ export default function PortfolioDetails() {
       <Grid container spacing={4}>
         
         {/* 2. O ORÁCULO (INSIGHT IA) */}
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <Card sx={{ 
               background: 'linear-gradient(90deg, #1a1a1a 0%, #0d0d0d 100%)', 
               borderLeft: '5px solid #ffd700', // Dourado
@@ -120,7 +165,7 @@ export default function PortfolioDetails() {
         </Grid>
 
         {/* 3. LISTA DE ATIVOS */}
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
             <Typography variant="h5" sx={{ color: 'white', display: 'flex', alignItems: 'center', gap: 1 }}>
               <ShowChart sx={{ color: '#00e676' }} /> Ativos na Carteira
@@ -147,15 +192,61 @@ export default function PortfolioDetails() {
                     <TableCell component="th" scope="row" sx={{ color: '#00e676', fontWeight: 'bold' }}>
                       {asset.ticker}
                     </TableCell>
-                    <TableCell align="right" sx={{ color: 'white' }}>{asset.quantity}</TableCell>
+                    <TableCell align="right" sx={{ color: 'white' }}>
+                      {editingAssetId === asset.id ? (
+                          <TextField
+                              type="number"
+                              size="small"
+                              value={editingQuantity}
+                              onChange={(e) => setEditingQuantity(Number(e.target.value))}
+                              sx={{
+                                width: 80,
+                                input: { color: 'white', textAlign: 'center' }
+                              }}
+                          />
+                      ) : (
+                          asset.quantity
+                      )}
+                    </TableCell>
                     <TableCell align="right" sx={{ color: 'white' }}>$ {asset.current_price?.toFixed(2)}</TableCell>
                     <TableCell align="right" sx={{ color: 'white', fontWeight: 'bold' }}>
                       $ {asset.total_value?.toFixed(2)}
                     </TableCell>
                     <TableCell align="center">
-                      <IconButton onClick={() => handleDeleteAsset(asset.id)} color="error" size="small">
-                        <DeleteIcon />
-                      </IconButton>
+                      {editingAssetId === asset.id ? (
+                          <>
+                            <IconButton
+                                color="success"
+                                size="small"
+                                onClick={() => saveEdit(asset.id)}
+                            >
+                              ✔
+                            </IconButton>
+                            <IconButton
+                                color="warning"
+                                size="small"
+                                onClick={cancelEdit}
+                            >
+                              ✖
+                            </IconButton>
+                          </>
+                      ) : (
+                          <>
+                            <IconButton
+                                size="small"
+                                onClick={() => startEdit(asset.id, asset.quantity)}
+                            >
+                              ✏️
+                            </IconButton>
+                            <IconButton
+                                onClick={() => handleDeleteAsset(asset.id)}
+                                color="error"
+                                size="small"
+                            >
+                              <DeleteIcon />
+                            </IconButton>
+                          </>
+                      )}
                     </TableCell>
                   </TableRow>
                 )) : (
@@ -181,19 +272,23 @@ export default function PortfolioDetails() {
         <DialogTitle sx={{ color: 'white' }}>Comprar Novo Ativo</DialogTitle>
         <DialogContent sx={{ mt: 1 }}>
           <TextField
-            autoFocus
-            margin="dense"
-            label="Ticker (ex: AAPL, IBM)"
-            fullWidth
-            variant="outlined"
-            value={ticker}
-            onChange={(e) => setTicker(e.target.value)}
-            sx={{ 
+              autoFocus
+              margin="dense"
+              label="Ticker (ex: AAPL, IBM)"
+              fullWidth
+              variant="outlined"
+              value={ticker}
+              onChange={(e) => {
+                const value = e.target.value.toUpperCase();
+                setTicker(value);
+                fetchPrice(value);
+              }}
+              sx={{
                 mb: 2,
                 input: { color: 'white' },
                 label: { color: 'gray' },
                 '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' }
-            }}
+              }}
           />
           <TextField
             margin="dense"
@@ -209,10 +304,41 @@ export default function PortfolioDetails() {
                 '& .MuiOutlinedInput-root fieldset': { borderColor: '#333' }
             }}
           />
+
+          {loadingPrice && (
+              <Box mt={2} display="flex" alignItems="center" gap={1}>
+                <CircularProgress size={18} />
+                <Typography color="gray">Buscando preço...</Typography>
+              </Box>
+          )}
+
+          {priceError && (
+              <Typography mt={2} color="error">
+                {priceError}
+              </Typography>
+          )}
+
+          {marketPrice && !loadingPrice && (
+              <Box mt={3} p={2} border="1px solid #333" borderRadius={2}>
+                <Typography color="gray">
+                  Preço atual: <strong>$ {marketPrice.toFixed(2)}</strong>
+                </Typography>
+                <Typography color="white" fontWeight="bold" mt={1}>
+                  Total da compra: $ {(marketPrice * quantity).toFixed(2)}
+                </Typography>
+              </Box>
+          )}
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setOpen(false)} sx={{ color: 'gray' }}>Cancelar</Button>
-          <Button onClick={handleAddAsset} variant="contained">Confirmar Ordem</Button>
+          <Button
+              onClick={handleAddAsset}
+              variant="contained"
+              disabled={!marketPrice || loadingPrice}
+          >
+            Confirmar Ordem
+          </Button>
+
         </DialogActions>
       </Dialog>
     </Box>

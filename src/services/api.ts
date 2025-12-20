@@ -40,6 +40,12 @@ export const PortfolioService = {
     // Deletar ativo
     deleteAsset: async (assetId: number) => {
         await api.delete(`/assets/${assetId}`);
+    },
+    
+    // Buscar preço de mercado (API externa via backend)
+    getMarketPrice: async (ticker: string) => {
+        const response = await api.get(`/market/${ticker}`);
+        return response.data;
     }
 };
 
