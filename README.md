@@ -1,73 +1,110 @@
-# React + TypeScript + Vite
+# 💻 FinSight UI - Modern Investment Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-Fast_Build-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![MUI](https://img.shields.io/badge/MUI-Material_UI-007FFF?style=for-the-badge&logo=mui&logoColor=white)
 
-Currently, two official plugins are available:
+Este é o **Frontend Client** do sistema **FinSight**. Uma Single Page Application (SPA) moderna, responsiva e performática, projetada para oferecer uma experiência de usuário fluida na gestão de ativos financeiros.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+A interface consome a API Backend para exibir cotações em tempo real, gerenciar carteiras e apresentar insights de inteligência artificial.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🎨 Arquitetura de Frontend
 
-## Expanding the ESLint configuration
+O projeto foi construído focando em **Componentização** e **Developer Experience (DX)**. Utilizamos o **Vite** para um ambiente de desenvolvimento ultra-rápido.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Fluxo de Interação
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```mermaid
+graph LR
+    User((Usuário))
+    Browser["Navegador / React App"]
+    
+    subgraph "Camada de Serviços"
+        Router["React Router"]
+        Axios["Axios Client"]
+    end
+    
+    API["Backend API (Localhost:8000)"]
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+    User -->|Interage| Browser
+    Browser -->|Navegação| Router
+    Browser -->|Requisita Dados| Axios
+    Axios -->|JSON| API
+```
+## ✨ Funcionalidades da Interface
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+* 📊 **Dashboard Interativo:** Visualização de cards com todas as carteiras e seus valores totais atualizados.
+* ⚡ **CRUD Intuitivo:**
+    * **Criar/Editar:** Modais elegantes para gestão de portfólios.
+    * **Excluir:** Ações protegidas com confirmação de segurança.
+* 📈 **Detalhes do Portfólio:**
+    * Tabela de ativos com cálculo automático de posição.
+    * Exibição visual do "Insight de Risco" gerado pela IA.
+* 🎨 **UI/UX Polido:** Uso do **Material UI (MUI)** com tema escuro (Dark Mode) e feedbacks visuais (Chips coloridos, Loaders, Toasts).
+
+---
+
+## 🛠️ Tech Stack
+
+* **Core:** React 18 + TypeScript
+* **Build Tool:** Vite
+* **UI Framework:** Material UI (MUI) v5
+* **Routing:** React Router Dom
+* **HTTP Client:** Axios
+* **Ícones:** Material Icons
+
+---
+
+## 📂 Estrutura do Projeto
+
+A estrutura segue os padrões de organização do Vite/React:
+
+```text
+/src
+├── /components   # Componentes reutilizáveis (Cards, Modais)
+├── /pages        # Páginas principais (Dashboard, Detalhes)
+├── /services     # Integração com API (Axios)
+├── /types        # Definições de Tipagem TypeScript (Interfaces)
+├── App.tsx       # Componente Raiz e Rotas
+└── main.tsx      # Ponto de entrada
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🚀 Como Rodar o Projeto
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Para este MVP, adotamos uma estratégia de execução **Híbrida**: O Backend roda em container (Docker) para isolar o ambiente Python, enquanto o Frontend roda nativamente via Node.js para garantir a melhor performance de desenvolvimento (Hot Reload).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### Pré-requisitos
+* Node.js (v18 ou superior)
+* Backend rodando na porta `8000`
+
+### Passo a Passo
+
+1.  **Instalar Dependências:**
+    ```bash
+    npm install
+    ```
+
+2.  **Rodar em Modo Desenvolvimento:**
+    ```bash
+    npm run dev
+    ```
+
+3.  **Acessar a Aplicação:**
+    Abra o navegador em: 👉 **[http://localhost:5173](http://localhost:5173)**
+
+---
+
+## 🔌 Integração com Backend
+
+O frontend está configurado para buscar a API na URL padrão local.
+
+Caso precise alterar o endereço da API, edite o arquivo `src/services/api.ts` ou configure a variável de ambiente (opcional):
+
+```typescript
+// src/services/api.ts
+const api = axios.create({
+    baseURL: 'http://localhost:8000', // Endereço do Backend Python
+});

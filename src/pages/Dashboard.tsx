@@ -83,7 +83,7 @@ export default function Dashboard() {
                 <Toolbar sx={{ px: 5 }}>
                     <RocketLaunch sx={{ mr: 2, color: 'primary.main', fontSize: 30 }} />
                     <Typography variant="h5" component="div" sx={{ flexGrow: 1, fontWeight: 'bold', letterSpacing: 2 }}>
-                        CRYPTO<span style={{ color: '#00e676' }}>FOLIO</span>
+                        Fin<span style={{ color: '#00e676' }}>Sight</span>
                     </Typography>
                     <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpenCreate} sx={{ px: 4 }}>
                         Nova Carteira
