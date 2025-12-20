@@ -7,7 +7,7 @@ import Grid from '@mui/material/Grid';
 import {
     Add as AddIcon, RocketLaunch, AccountBalanceWallet,
     Edit as EditIcon, Delete as DeleteIcon
-} from '@mui/icons-material'; // ✅ Novos ícones
+} from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { PortfolioService } from '../services/api';
 import type { Portfolio } from '../types';
@@ -19,7 +19,7 @@ export default function Dashboard() {
     // Estados do Modal
     const [open, setOpen] = useState(false);
     const [portfolioName, setPortfolioName] = useState('');
-    const [editingId, setEditingId] = useState<number | null>(null); // ✅ Controla se é edição
+    const [editingId, setEditingId] = useState<number | null>(null);
 
     useEffect(() => {
         loadPortfolios();
@@ -34,16 +34,16 @@ export default function Dashboard() {
         }
     };
 
-    // ✅ Abre modal para CRIAR
+    // Abre modal para CRIAR
     const handleOpenCreate = () => {
         setEditingId(null);
         setPortfolioName('');
         setOpen(true);
     };
 
-    // ✅ Abre modal para EDITAR
+    // Abre modal para EDITAR
     const handleOpenEdit = (id: number, currentName: string, e: React.MouseEvent) => {
-        e.stopPropagation(); // Impede de entrar na carteira ao clicar no editar
+        e.stopPropagation();
         setEditingId(id);
         setPortfolioName(currentName);
         setOpen(true);
@@ -51,7 +51,7 @@ export default function Dashboard() {
 
     // ✅ Deletar Carteira
     const handleDelete = async (id: number, e: React.MouseEvent) => {
-        e.stopPropagation(); // Impede de entrar na carteira
+        e.stopPropagation();
         if(!confirm("Tem certeza que deseja excluir esta carteira e todos os seus ativos?")) return;
 
         try {
@@ -62,15 +62,13 @@ export default function Dashboard() {
         }
     }
 
-    // ✅ Salvar (Serve tanto para Criar quanto para Editar)
+    // Salvar
     const handleSave = async () => {
         if (!portfolioName) return;
         try {
             if (editingId) {
-                // Modo Edição (UPDATE)
                 await PortfolioService.update(editingId, portfolioName);
             } else {
-                // Modo Criação (CREATE)
                 await PortfolioService.create({ name: portfolioName });
             }
             setOpen(false);
@@ -125,7 +123,7 @@ export default function Dashboard() {
                                         borderColor: '#00e676',
                                         boxShadow: '0 5px 15px rgba(0, 230, 118, 0.1)'
                                     },
-                                    position: 'relative' // Para posicionar botões
+                                    position: 'relative'
                                 }}>
 
                                     {/* Ação Principal: Clicar no Card abre os detalhes */}
@@ -162,7 +160,7 @@ export default function Dashboard() {
                                         </CardContent>
                                     </CardActionArea>
 
-                                    {/* ✅ BOTÕES DE AÇÃO (CRUD) NO CANTO DO CARD */}
+                                    {/* BOTÕES DE AÇÃO NO CANTO DO CARD */}
                                     <Box sx={{ position: 'absolute', bottom: 15, right: 15, display: 'flex', gap: 1 }}>
                                         <IconButton
                                             size="small"
@@ -198,7 +196,7 @@ export default function Dashboard() {
                 )}
             </Box>
 
-            {/* MODAL (SERVE PARA CRIAR E EDITAR) */}
+            {/* MODAL PARA CRIAR E EDITAR */}
             <Dialog open={open} onClose={() => setOpen(false)} PaperProps={{ style: { backgroundColor: '#111', border: '1px solid #333', minWidth: '400px' } }}>
                 <DialogTitle sx={{ color: 'white', borderBottom: '1px solid #222' }}>
                     {editingId ? 'Editar Carteira' : 'Nova Carteira'}
