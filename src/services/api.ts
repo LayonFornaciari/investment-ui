@@ -25,6 +25,16 @@ export const PortfolioService = {
         return response.data;
     },
 
+    update: async (id: number, name: string) => {
+        const response = await api.put<Portfolio>(`/portfolios/${id}`, { name });
+        return response.data;
+    },
+
+    // ✅ NOVO: Deletar Carteira inteira
+    delete: async (id: number) => {
+        await api.delete(`/portfolios/${id}`);
+    },
+
     // Adicionar ativo
     addAsset: async (portfolioId: number, data: AddAssetDTO) => {
         const response = await api.post<Asset>(`/portfolios/${portfolioId}/assets`, data);
